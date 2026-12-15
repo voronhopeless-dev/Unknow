@@ -1,0 +1,465 @@
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local old = game:GetService("CoreGui"):FindFirstChild("MyMenu")
+if old then old:Destroy() end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MyMenu"
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.Parent = game:GetService("CoreGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 275, 0, 364)
+mainFrame.Position = UDim2.new(0, 50, 0, 100)
+mainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.ClipsDescendants = true
+mainFrame.Parent = screenGui
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 8)
+
+local topBar = Instance.new("Frame")
+topBar.Size = UDim2.new(1, 0, 0, 30)
+topBar.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+topBar.BorderSizePixel = 0
+topBar.Parent = mainFrame
+Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 8)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -30, 1, 0)
+title.Position = UDim2.new(0, 8, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Main"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 12
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = topBar
+
+local contentFrame = Instance.new("Frame")
+contentFrame.Size = UDim2.new(1, -12, 1, -36)
+contentFrame.Position = UDim2.new(0, 6, 0, 32)
+contentFrame.BackgroundTransparency = 1
+contentFrame.Parent = mainFrame
+
+local contentLayout = Instance.new("UIListLayout")
+contentLayout.Padding = UDim.new(0, 4)
+contentLayout.SortOrder = Enum.SortOrder.LayoutOrder
+contentLayout.Parent = contentFrame
+
+local minBtn = Instance.new("TextButton")
+minBtn.Size = UDim2.new(0, 22, 0, 22)
+minBtn.Position = UDim2.new(1, -26, 0, 4)
+minBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+minBtn.Text = "-"
+minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextSize = 12
+minBtn.Parent = topBar
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 4)
+
+local function AddToggle(text, defaultState, callback)
+    local state = defaultState or false
+    local container = Instance.new("Frame")
+    container.Size = UDim2.new(1, 0, 0, 28)
+    container.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    container.Parent = contentFrame
+    Instance.new("UICorner", container).CornerRadius = UDim.new(0, 4)
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -45, 1, 0)
+    label.Position = UDim2.new(0, 6, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.Font = Enum.Font.GothamSemibold
+    label.TextSize = 11
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = container
+
+    local toggleBtn = Instance.new("TextButton")
+    toggleBtn.Size = UDim2.new(0, 26, 0, 14)
+    toggleBtn.Position = UDim2.new(1, -32, 0.5, -7)
+    toggleBtn.BackgroundColor3 = state and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(40, 40, 40)
+    toggleBtn.Text = ""
+    toggleBtn.Parent = container
+    Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(1, 0)
+
+    local circle = Instance.new("Frame")
+    circle.Size = UDim2.new(0, 10, 0, 10)
+    circle.Position = state and UDim2.new(1, -12, 0.5, -5) or UDim2.new(0, 2, 0.5, -5)
+    circle.BackgroundColor3 = state and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(255, 255, 255)
+    circle.Parent = toggleBtn
+    Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
+
+    toggleBtn.MouseButton1Click:Connect(function()
+        state = not state
+        game:GetService("TweenService"):Create(toggleBtn, TweenInfo.new(0.2), {BackgroundColor3 = state and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(40, 40, 40)}):Play()
+        game:GetService("TweenService"):Create(circle, TweenInfo.new(0.2), {
+            Position = state and UDim2.new(1, -12, 0.5, -5) or UDim2.new(0, 2, 0.5, -5),
+            BackgroundColor3 = state and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(255, 255, 255)
+        }):Play()
+        if callback then callback(state) end
+    end)
+end
+
+local origLighting = {
+    Ambient = Lighting.Ambient,
+    OutdoorAmbient = Lighting.OutdoorAmbient,
+    Brightness = Lighting.Brightness,
+    ClockTime = Lighting.ClockTime,
+    GlobalShadows = Lighting.GlobalShadows,
+    FogEnd = Lighting.FogEnd,
+    FogStart = Lighting.FogStart
+}
+
+AddToggle("Fullbright", false, function(state)
+    if state then
+        Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+        Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+        Lighting.Brightness = 2
+        Lighting.ClockTime = 12
+        Lighting.GlobalShadows = false
+        Lighting.FogEnd = 100000
+        Lighting.FogStart = 0
+    else
+        Lighting.Ambient = origLighting.Ambient
+        Lighting.OutdoorAmbient = origLighting.OutdoorAmbient
+        Lighting.Brightness = origLighting.Brightness
+        Lighting.ClockTime = origLighting.ClockTime
+        Lighting.GlobalShadows = origLighting.GlobalShadows
+        Lighting.FogEnd = origLighting.FogEnd
+        Lighting.FogStart = origLighting.FogStart
+    end
+end)
+
+local espEnabled = false
+local espHighlights = {}
+
+local function createESP(plr)
+    if plr == LocalPlayer or not plr.Character then return end
+    if espHighlights[plr] then espHighlights[plr]:Destroy() end
+
+    local hl = Instance.new("Highlight")
+    hl.Adornee = plr.Character
+    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    hl.FillColor = Color3.fromRGB(255, 0, 0)
+    hl.FillTransparency = 0.5
+    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+    hl.OutlineTransparency = 0
+    hl.Parent = plr.Character
+    espHighlights[plr] = hl
+end
+
+local function removeESP(plr)
+    if espHighlights[plr] then
+        espHighlights[plr]:Destroy()
+        espHighlights[plr] = nil
+    end
+end
+
+local function refreshESP()
+    if not espEnabled then return end
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer and p.Character then
+            createESP(p)
+        end
+    end
+end
+
+AddToggle("ESP Players", false, function(state)
+    espEnabled = state
+    if state then
+        refreshESP()
+    else
+        for _, hl in pairs(espHighlights) do
+            if hl then hl:Destroy() end
+        end
+        espHighlights = {}
+    end
+end)
+
+Players.PlayerAdded:Connect(function(plr)
+    plr.CharacterAdded:Connect(function()
+        task.wait(0.5)
+        if espEnabled then createESP(plr) end
+    end)
+end)
+
+Players.PlayerRemoving:Connect(function(plr)
+    removeESP(plr)
+end)
+
+task.spawn(function()
+    while task.wait(1) do
+        if espEnabled then
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer and p.Character and not espHighlights[p] then
+                    createESP(p)
+                end
+            end
+        end
+    end
+end)
+
+local antiFlingConn = nil
+AddToggle("Anti-Fling", false, function(state)
+    if state then
+        antiFlingConn = RunService.Heartbeat:Connect(function()
+            local char = LocalPlayer.Character
+            if char and char:FindFirstChild("HumanoidRootPart") then
+                local hrp = char.HumanoidRootPart
+                if hrp.AssemblyAngularVelocity.Magnitude > 50 or hrp.AssemblyLinearVelocity.Magnitude > 100 then
+                    hrp.AssemblyAngularVelocity = Vector3.zero
+                    hrp.AssemblyLinearVelocity = Vector3.zero
+                end
+            end
+        end)
+    else
+        if antiFlingConn then
+            antiFlingConn:Disconnect()
+            antiFlingConn = nil
+        end
+    end
+end)
+
+local antiBangEnabled = false
+local antiBangAnimConn = nil
+local antiBangWeldConn = nil
+
+local function StartAntiBang()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local humanoid = char:FindFirstChildOfClass("Humanoid")
+    local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+    if not animator then return end
+
+    antiBangAnimConn = animator.AnimationPlayed:Connect(function(track)
+        if not antiBangEnabled then return end
+        local name = track.Animation.Name:lower()
+        local badWords = {"bang", "sex", "rape", "fuck", "kiss", "ride", "suck"}
+        for _, word in ipairs(badWords) do
+            if name:find(word) then
+                track:Stop()
+                break
+            end
+        end
+    end)
+
+    antiBangWeldConn = RunService.Heartbeat:Connect(function()
+        if not antiBangEnabled then return end
+        local c = LocalPlayer.Character
+        if not c then return end
+        for _, v in ipairs(c:GetDescendants()) do
+            if (v:IsA("WeldConstraint") or v:IsA("Weld")) then
+                if v.Part0 and v.Part1 then
+                    local p0 = v.Part0.Parent
+                    local p1 = v.Part1.Parent
+                    if p0 ~= c and p1 ~= c then
+                        v:Destroy()
+                    end
+                end
+            end
+        end
+    end)
+end
+
+local function StopAntiBang()
+    if antiBangAnimConn then antiBangAnimConn:Disconnect() antiBangAnimConn = nil end
+    if antiBangWeldConn then antiBangWeldConn:Disconnect() antiBangWeldConn = nil end
+end
+
+AddToggle("Anti-Bang", false, function(state)
+    antiBangEnabled = state
+    if state then
+        StartAntiBang()
+    else
+        StopAntiBang()
+    end
+end)
+
+LocalPlayer.CharacterAdded:Connect(function()
+    task.wait(0.5)
+    if antiBangEnabled then
+        StopAntiBang()
+        StartAntiBang()
+    end
+end)
+
+local antiAfkEnabled = false
+local antiAfkConn = nil
+
+local function StartAntiAFK()
+    if antiAfkConn then antiAfkConn:Disconnect() end
+    antiAfkConn = LocalPlayer.Idled:Connect(function()
+        if not antiAfkEnabled then return end
+        local vu = game:GetService("VirtualUser")
+        vu:CaptureController()
+        vu:ClickButton2(Vector2.new())
+    end)
+end
+
+AddToggle("Anti-AFK", false, function(state)
+    antiAfkEnabled = state
+    if state then
+        StartAntiAFK()
+    else
+        if antiAfkConn then
+            antiAfkConn:Disconnect()
+            antiAfkConn = nil
+        end
+    end
+end)
+
+local noclipEnabled = false
+local noclipConn = nil
+
+local function StartNoclip()
+    if noclipConn then return end
+    noclipConn = RunService.Stepped:Connect(function()
+        if not noclipEnabled then return end
+        local char = LocalPlayer.Character
+        if not char then return end
+        for _, part in ipairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end)
+end
+
+local function StopNoclip()
+    if noclipConn then
+        noclipConn:Disconnect()
+        noclipConn = nil
+    end
+    local char = LocalPlayer.Character
+    if char then
+        for _, part in ipairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = true
+            end
+        end
+    end
+end
+
+AddToggle("Noclip", false, function(state)
+    noclipEnabled = state
+    if state then
+        StartNoclip()
+    else
+        StopNoclip()
+    end
+end)
+
+local stretchConn = nil
+local stretchResolution = 0.80
+
+AddToggle("Screen Stretch", false, function(state)
+    if state then
+        if stretchConn then stretchConn:Disconnect() end
+        stretchConn = RunService.RenderStepped:Connect(function()
+            local cam = workspace.CurrentCamera
+            if cam then
+                cam.CFrame = cam.CFrame * CFrame.new(0, 0, 0, 1, 0, 0, 0, stretchResolution, 0, 0, 0, 1)
+            end
+        end)
+    else
+        if stretchConn then
+            stretchConn:Disconnect()
+            stretchConn = nil
+        end
+    end
+end)
+
+local floatBtn = Instance.new("TextButton")
+floatBtn.Size = UDim2.new(0, 40, 0, 40)
+floatBtn.Position = UDim2.new(0, 15, 0, 15)
+floatBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+floatBtn.BorderSizePixel = 0
+floatBtn.Text = "×"
+floatBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+floatBtn.Font = Enum.Font.GothamBold
+floatBtn.TextSize = 20
+floatBtn.Active = true
+floatBtn.Parent = screenGui
+Instance.new("UICorner", floatBtn).CornerRadius = UDim.new(0, 8)
+
+local isMenuOpen = true
+local FULL_SIZE = UDim2.new(0, 275, 0, 364)
+
+local function SetMenuOpen(open)
+    isMenuOpen = open
+    mainFrame.Visible = open
+    if open then
+        mainFrame.Size = FULL_SIZE
+        contentFrame.Visible = true
+        minBtn.Text = "-"
+    end
+end
+
+floatBtn.MouseButton1Click:Connect(function()
+    SetMenuOpen(not isMenuOpen)
+end)
+
+minBtn.MouseButton1Click:Connect(function()
+    isMenuOpen = false
+    mainFrame.Visible = false
+end)
+
+local dragging = false
+local dragInput, dragStart, startPos
+
+topBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+topBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+local fDrag = false
+local fDragStart, fStartPos
+
+floatBtn.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        fDrag = true
+        fDragStart = input.Position
+        fStartPos = floatBtn.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                fDrag = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if fDrag and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - fDragStart
+        floatBtn.Position = UDim2.new(fStartPos.X.Scale, fStartPos.X.Offset + delta.X, fStartPos.Y.Scale, fStartPos.Y.Offset + delta.Y)
+    end
+end)
